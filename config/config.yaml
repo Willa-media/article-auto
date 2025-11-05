@@ -1,0 +1,22 @@
+# Article Auto Configuration
+
+search:
+  max_results: 10
+  timeout: 30
+
+article:
+  template_directory: "templates"
+  default_template: "standard-article"
+  min_word_count: 500
+  max_word_count: 3000
+
+wordpress:
+  default_status: "draft"  # draft, publish, pending, private
+  default_category: "Articles"
+  default_tags: []
+  enable_comments: true
+
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/article-auto.log"
