@@ -24,3 +24,19 @@ colorlog==6.8.0
 pytest==7.4.3
 pytest-cov==4.1.0
 responses==0.24.1
+
+# Search APIs
+duckduckgo-search==4.1.1        # DuckDuckGo search (free, no API key)
+wikipedia==1.4.0                 # Wikipedia API (free)
+arxiv==2.1.0                     # arXiv academic papers (free)
+google-search-results==2.4.2     # SerpAPI (optional, paid)
+praw==7.7.1                      # Reddit API (optional, free with registration)
+
+# NLP and text processing
+textstat==0.7.3                  # Readability analysis
+py-readability-metrics==1.4.5    # Additional readability metrics
+language-tool-python==2.8.0      # Grammar checking (optional)
+
+# SEO and content quality
+beautifulsoup4==4.12.2          # HTML parsing
+seoanalyzer==0.1.0              # SEO analysis (optional)
