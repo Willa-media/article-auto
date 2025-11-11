@@ -4,10 +4,23 @@ Get started with Article Auto in 5 minutes!
 
 ## Step 1: Installation
 
+**Linux/Mac:**
 ```bash
-# Install dependencies
+# Create virtual environment
 python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+**Windows CMD:**
+```cmd
+REM Create virtual environment
+python -m venv venv
+venv\Scripts\activate
+
+REM Install dependencies
 pip install -r requirements.txt
 ```
 
@@ -15,8 +28,14 @@ pip install -r requirements.txt
 
 Create a `.env` file in the project root:
 
+**Linux/Mac:**
 ```bash
 cp config/.env.example .env
+```
+
+**Windows CMD:**
+```cmd
+copy config\.env.example .env
 ```
 
 Edit `.env` with your WordPress details:
@@ -29,6 +48,7 @@ WORDPRESS_PASSWORD=your-app-password-here
 
 ## Step 3: Generate Your First Article
 
+**Linux/Mac:**
 ```bash
 # Test WordPress connection first
 python src/main.py test-wordpress
@@ -43,8 +63,24 @@ python src/main.py generate \
 ls output/
 ```
 
+**Windows CMD:**
+```cmd
+REM Test WordPress connection first
+python src/main.py test-wordpress
+
+REM Generate an article (saved locally, not published)
+python src/main.py generate ^
+    --query "Python tips for beginners" ^
+    --template standard-article ^
+    --title "10 Python Tips Every Beginner Should Know"
+
+REM Check the output directory
+dir output
+```
+
 ## Step 4: Publish to WordPress
 
+**Linux/Mac:**
 ```bash
 # Publish as draft
 python src/main.py generate \
@@ -67,6 +103,29 @@ python src/main.py generate \
     --tags "python,tips,beginners"
 ```
 
+**Windows CMD:**
+```cmd
+REM Publish as draft
+python src/main.py generate ^
+    --query "Python tips for beginners" ^
+    --template standard-article ^
+    --title "10 Python Tips Every Beginner Should Know" ^
+    --publish ^
+    --status draft ^
+    --categories "Programming" ^
+    --tags "python,tips,beginners"
+
+REM Publish immediately
+python src/main.py generate ^
+    --query "Python tips for beginners" ^
+    --template standard-article ^
+    --title "10 Python Tips Every Beginner Should Know" ^
+    --publish ^
+    --status publish ^
+    --categories "Programming" ^
+    --tags "python,tips,beginners"
+```
+
 ## Using with Claude Code
 
 When running in Claude Code, you can integrate WebSearch directly:
@@ -86,6 +145,7 @@ Example workflow in Claude Code:
 
 ## Common Commands
 
+**All platforms (same commands work on Linux/Mac/Windows):**
 ```bash
 # List available templates
 python src/main.py list-templates

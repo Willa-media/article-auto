@@ -44,9 +44,22 @@ cd article-auto
 
 ### 2. Create Virtual Environment
 
+**Linux/Mac:**
 ```bash
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate
+```
+
+**Windows CMD:**
+```cmd
+python -m venv venv
+venv\Scripts\activate
+```
+
+**Windows PowerShell:**
+```powershell
+python -m venv venv
+venv\Scripts\Activate.ps1
 ```
 
 ### 3. Install Dependencies
@@ -59,8 +72,14 @@ pip install -r requirements.txt
 
 Copy the example environment file and configure it:
 
+**Linux/Mac:**
 ```bash
 cp config/.env.example .env
+```
+
+**Windows CMD:**
+```cmd
+copy config\.env.example .env
 ```
 
 Edit `.env` with your WordPress credentials:
@@ -85,6 +104,7 @@ python src/main.py generate --query "Python programming tips" --template standar
 
 ### Generate and Publish to WordPress
 
+**Linux/Mac:**
 ```bash
 python src/main.py generate \
     --query "Best practices for web development" \
@@ -93,6 +113,18 @@ python src/main.py generate \
     --publish \
     --status draft \
     --categories "Development,Tutorial" \
+    --tags "web,development,tips"
+```
+
+**Windows CMD:**
+```cmd
+python src/main.py generate ^
+    --query "Best practices for web development" ^
+    --template standard-article ^
+    --title "Web Development Best Practices" ^
+    --publish ^
+    --status draft ^
+    --categories "Development,Tutorial" ^
     --tags "web,development,tips"
 ```
 
@@ -131,7 +163,7 @@ Generate an article from a search query.
 - `--save/--no-save`: Save article to file (default: yes)
 - `--output-dir`: Output directory for saved articles (default: output)
 
-**Example:**
+**Example (Linux/Mac):**
 
 ```bash
 python src/main.py generate \
@@ -140,6 +172,18 @@ python src/main.py generate \
     --title "Getting Started with Machine Learning" \
     --publish \
     --categories "Technology,AI" \
+    --tags "ml,ai,tutorial"
+```
+
+**Example (Windows CMD):**
+
+```cmd
+python src/main.py generate ^
+    --query "Machine learning basics" ^
+    --template how-to-guide ^
+    --title "Getting Started with Machine Learning" ^
+    --publish ^
+    --categories "Technology,AI" ^
     --tags "ml,ai,tutorial"
 ```
 
@@ -343,6 +387,7 @@ pytest tests/
 
 Here's a complete example workflow:
 
+**Linux/Mac:**
 ```bash
 # 1. Validate configuration
 python src/main.py validate-config
@@ -361,6 +406,28 @@ python src/main.py generate \
     --publish \
     --status publish \
     --categories "Technology,Cloud" \
+    --tags "cloud,computing,trends,2024"
+```
+
+**Windows CMD:**
+```cmd
+REM 1. Validate configuration
+python src/main.py validate-config
+
+REM 2. Test WordPress connection
+python src/main.py test-wordpress
+
+REM 3. List available templates
+python src/main.py list-templates
+
+REM 4. Generate and publish an article
+python src/main.py generate ^
+    --query "Cloud computing trends 2024" ^
+    --template standard-article ^
+    --title "Top Cloud Computing Trends in 2024" ^
+    --publish ^
+    --status publish ^
+    --categories "Technology,Cloud" ^
     --tags "cloud,computing,trends,2024"
 ```
 
