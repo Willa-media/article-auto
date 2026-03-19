@@ -16,6 +16,11 @@ wordpress:
   default_tags: []
   enable_comments: true
 
+github:
+  # Set GITHUB_TOKEN env var to enable private repo access
+  # Required token scopes: repo (private) or public_repo (public only)
+  enabled: true
+
 logging:
   level: "INFO"  # DEBUG, INFO, WARNING, ERROR
   format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

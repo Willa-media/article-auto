@@ -5,6 +5,7 @@ Automated article generation and WordPress publishing tool. Search for informati
 ## Features
 
 - **Search Integration**: Uses Claude Code's built-in WebSearch for gathering information
+- **GitHub Repository Support**: Generate articles from public or private GitHub repositories
 - **Template-Based Generation**: Create articles using customizable Jinja2 templates
 - **WordPress Publishing**: Automatically publish articles to WordPress via XML-RPC
 - **Multiple Templates**: Standard articles, listicles, how-to guides, and more
@@ -320,6 +321,66 @@ MAX_SEARCH_RESULTS=10
 DEFAULT_POST_STATUS=draft
 DEFAULT_CATEGORY=Articles
 ```
+
+## GitHub Private Repository Support
+
+Article Auto can generate articles directly from GitHub repositories — including **private repos**.
+
+### Setup
+
+1. Generate a GitHub Personal Access Token:
+   - Go to GitHub → Settings → Developer settings → Personal access tokens
+   - Click **Generate new token**
+   - Select scopes:
+     - `repo` — for private repository access
+     - `public_repo` — for public repositories only
+   - Copy the generated token
+
+2. Add the token to your `.env` file:
+   ```env
+   GITHUB_TOKEN=ghp_your_token_here
+   ```
+
+### Usage
+
+Generate an article from a **public** repository:
+```bash
+python src/main.py generate \
+    --query "project overview" \
+    --github-repo "owner/repo" \
+    --template standard-article
+```
+
+Generate an article from a **private** repository (requires `GITHUB_TOKEN`):
+```bash
+python src/main.py generate \
+    --query "internal tool documentation" \
+    --github-repo "myorg/private-repo" \
+    --template how-to-guide \
+    --publish \
+    --status private
+```
+
+Include specific files alongside the README:
+```bash
+python src/main.py generate \
+    --query "API reference" \
+    --github-repo "owner/repo" \
+    --github-files "docs/api.md,CHANGELOG.md" \
+    --template standard-article
+```
+
+### What is fetched
+
+| Data | Description |
+|------|-------------|
+| Repository description | Used as article summary |
+| README | Primary content source |
+| Topics/tags | Used for article context |
+| Extra files | Any additional files specified via `--github-files` |
+
+> **Note:** Private repositories require `GITHUB_TOKEN` with `repo` scope.
+> Without a token, only public repositories are accessible.
 
 ## WordPress Setup
 

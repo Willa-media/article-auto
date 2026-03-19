@@ -82,7 +82,18 @@ def cli():
     default="output",
     help="Output directory for saved articles",
 )
-def generate(query, template, title, publish, status, categories, tags, save, output_dir):
+@click.option(
+    "--github-repo",
+    default=None,
+    help="GitHub repository to use as content source (format: owner/repo). "
+         "Supports private repos when GITHUB_TOKEN is set.",
+)
+@click.option(
+    "--github-files",
+    default=None,
+    help="Comma-separated list of file paths within the GitHub repo to include",
+)
+def generate(query, template, title, publish, status, categories, tags, save, output_dir, github_repo, github_files):
     """Generate an article from a search query."""
 
     logger.info("Starting article generation...")
@@ -103,6 +114,11 @@ def generate(query, template, title, publish, status, categories, tags, save, ou
         if tags:
             post_config["tags"] = [tag.strip() for tag in tags.split(",")]
 
+        # Parse GitHub files
+        github_file_list = None
+        if github_files:
+            github_file_list = [f.strip() for f in github_files.split(",")]
+
         # Run pipeline
         result = pipeline.run(
             search_query=query,
@@ -112,6 +128,8 @@ def generate(query, template, title, publish, status, categories, tags, save, ou
             publish=publish,
             save_to_file=save,
             output_dir=output_dir,
+            github_repo=github_repo,
+            github_files=github_file_list,
         )
 
         # Display results
@@ -119,6 +137,10 @@ def generate(query, template, title, publish, status, categories, tags, save, ou
             click.echo(click.style("✓ Article generated successfully!", fg="green"))
             click.echo(f"\nTitle: {result['article']['title']}")
             click.echo(f"Word Count: {result['article']['word_count']}")
+
+            if "github_repo" in result:
+                visibility = "private" if result.get("is_private_repo") else "public"
+                click.echo(f"GitHub Repo: {result['github_repo']} ({visibility})")
 
             if "file_path" in result:
                 click.echo(f"Saved to: {result['file_path']}")

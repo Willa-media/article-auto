@@ -17,6 +17,7 @@ from ..search.search_service import SearchService
 from ..article.generator import ArticleGenerator
 from ..article.template_engine import TemplateEngine
 from ..wordpress.publisher import WordPressPublisher
+from ..github.github_service import GitHubService
 from ..config import config
 
 logger = logging.getLogger(__name__)
@@ -79,6 +80,9 @@ class ArticlePipeline:
                 default_category=config.get("wordpress.default_category", "Articles"),
             )
 
+        # Initialize GitHub service
+        self.github_service = GitHubService(token=config.github_token)
+
         logger.info("ArticlePipeline initialized")
 
     def run(
@@ -90,6 +94,8 @@ class ArticlePipeline:
         publish: bool = False,
         save_to_file: bool = False,
         output_dir: str = "output",
+        github_repo: Optional[str] = None,
+        github_files: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """
         Run the complete article pipeline.
@@ -102,6 +108,8 @@ class ArticlePipeline:
             publish: Whether to publish to WordPress
             save_to_file: Whether to save article to file
             output_dir: Directory to save output files
+            github_repo: GitHub repository in 'owner/repo' format (public or private)
+            github_files: Additional file paths within the repo to include
 
         Returns:
             Dictionary with pipeline results
@@ -116,15 +124,21 @@ class ArticlePipeline:
         }
 
         try:
-            # Step 1: Search
-            logger.info("Step 1: Performing search...")
-            # Note: In actual usage with Claude Code, search results would be
-            # passed directly from WebSearch tool
-            search_results = self._mock_search(search_query)
-            parsed_results = self.search_service.parse_search_results(search_results)
-            search_data = self.search_service.extract_key_information(parsed_results)
-
-            result["search_results_count"] = len(parsed_results)
+            # Step 1: Gather content
+            if github_repo:
+                logger.info(f"Step 1: Fetching content from GitHub repo '{github_repo}'...")
+                search_data = self._fetch_github_content(github_repo, github_files)
+                result["github_repo"] = github_repo
+                result["is_private_repo"] = search_data.get("is_private", False)
+                result["search_results_count"] = search_data.get("total_results", 0)
+            else:
+                logger.info("Step 1: Performing search...")
+                # Note: In actual usage with Claude Code, search results would be
+                # passed directly from WebSearch tool
+                search_results = self._mock_search(search_query)
+                parsed_results = self.search_service.parse_search_results(search_results)
+                search_data = self.search_service.extract_key_information(parsed_results)
+                result["search_results_count"] = len(parsed_results)
 
             # Step 2: Generate Article
             logger.info("Step 2: Generating article...")
@@ -183,6 +197,29 @@ class ArticlePipeline:
             result["error"] = str(e)
 
         return result
+
+    def _fetch_github_content(
+        self,
+        repo_arg: str,
+        extra_files: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Fetch content from a GitHub repository (public or private).
+
+        Args:
+            repo_arg: Repository in 'owner/repo' format
+            extra_files: Additional file paths to fetch
+
+        Returns:
+            Search data dict compatible with ArticleGenerator
+        """
+        owner, repo = GitHubService.parse_repo_arg(repo_arg)
+        repo_content = self.github_service.get_repo_content(
+            owner=owner,
+            repo=repo,
+            extra_files=extra_files,
+        )
+        return repo_content.to_search_data()
 
     def _mock_search(self, query: str) -> List[Dict[str, Any]]:
         """

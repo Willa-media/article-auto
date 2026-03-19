@@ -42,6 +42,9 @@ class Config:
         self.default_category = os.getenv("DEFAULT_CATEGORY", "Articles")
         self.default_author_id = int(os.getenv("DEFAULT_AUTHOR_ID", "1"))
 
+        # GitHub settings (for private repo access)
+        self.github_token = os.getenv("GITHUB_TOKEN")
+
     def _load_yaml_config(self) -> Dict[str, Any]:
         """Load configuration from YAML file."""
         if not self.config_path.exists():
